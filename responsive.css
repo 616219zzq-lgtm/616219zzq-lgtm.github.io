@@ -580,3 +580,20 @@ canvas.keepsake-card-image{display:block;width:100%;height:auto;aspect-ratio:154
 .keepsake-reused .art-caption,.keepsake-reused .art-footer{font-size:13px}
 .keepsake-reused .art-caption span{font-size:11px;letter-spacing:0}
 .keepsake-reused .sound-duration{font-size:12px}
+
+/* Keepsake composition uses the shared 1920 by 960 presentation canvas. */
+.keepsake-layout{justify-content:flex-start;padding:128px 88px 28px}
+.keepsake-layout .keepsake-grid{width:1642px;max-width:100%;grid-template-columns:minmax(0,680px) minmax(0,760px);gap:202px;margin:0;align-items:start}
+.keepsake-copy{padding-top:32px}
+.keepsake-copy .eyebrow{font-size:14px}
+.keepsake-copy .screen-title{font-size:72px;line-height:1.18;margin:26px 0 0}
+.keepsake-copy .screen-subtitle{font-size:20px;line-height:1.8;margin:28px 0 32px}
+.keepsake-actions{flex-wrap:nowrap;gap:12px}
+.keepsake-actions .button{height:70px;min-height:70px;padding:12px 24px;font-size:22px;white-space:nowrap}
+.keepsake-copy .restart-button{margin-top:34px}
+.keepsake-preview .keepsake-reused{padding:24px}
+.keepsake-scan{width:394px;max-width:100%;box-sizing:border-box;margin:40px auto 0;padding:12px;gap:18px;border:0;border-radius:0;background:#ffffff75}
+.keepsake-qr{width:112px;height:112px;flex-basis:112px;box-sizing:border-box}
+.keepsake-scan strong{font-size:16px;white-space:nowrap}
+.keepsake-scan p,.keepsake-scan a{font-size:12px}
+.keepsake-scan p{margin:8px 0}
