@@ -574,3 +574,9 @@ html,body{width:100%;height:100%;overflow:hidden}
 .keepsake-actions{flex-wrap:wrap;gap:12px}
 .keepsake-actions .button{min-width:0;padding:12px 24px}
 canvas.keepsake-card-image{display:block;width:100%;height:auto;aspect-ratio:1544/940}
+
+/* Reuse the generated voiceprint board directly, including its live waveform. */
+.keepsake-preview .keepsake-reused{position:relative;inset:auto;transform:none;width:100%;height:auto;aspect-ratio:772/470;min-height:0;max-height:none;padding:30px;border-radius:16px;box-sizing:border-box}
+.keepsake-reused .art-caption,.keepsake-reused .art-footer{font-size:13px}
+.keepsake-reused .art-caption span{font-size:11px;letter-spacing:0}
+.keepsake-reused .sound-duration{font-size:12px}
