@@ -597,3 +597,5 @@ canvas.keepsake-card-image{display:block;width:100%;height:auto;aspect-ratio:154
 .keepsake-scan strong{font-size:16px;white-space:nowrap}
 .keepsake-scan p,.keepsake-scan a{font-size:12px}
 .keepsake-scan p{margin:8px 0}
+
+.keepsake-scan{background:transparent}

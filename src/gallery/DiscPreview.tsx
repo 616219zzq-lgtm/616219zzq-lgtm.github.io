@@ -39,6 +39,6 @@ export default function DiscPreview() {
   }, [film?.slug]);
 
   return <div className="disc-preview" ref={host} aria-label="我的乡音唱片，可拖动旋转，点击试听">
-    {!ready && film && <img src={back ? film.backDisc : film.disc} alt="我的乡音唱片" />}
+    {!ready && film && <img loading="eager" decoding="async" fetchPriority="high" src={back ? film.backDisc : film.disc} alt="我的乡音唱片" />}
   </div>;
 }
