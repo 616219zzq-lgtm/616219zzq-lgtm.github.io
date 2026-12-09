@@ -164,6 +164,10 @@ export default function GalleryView() {
         </div>
         <p className="voice-status" role="status">{status}</p>
       </div> : <div className="voice-panel voice-empty"><span className="voice-eyebrow">0 张唱片</span><h1>留下第一张乡音唱片</h1><p>录下一句家乡话，加入这个话题吧。</p><div className="voice-controls"><button onClick={() => navigate("record")}>我也来录一段</button></div></div>}
+      {film && <div className="voice-guide" aria-label="操作提示">
+        <p>点击光盘，听听这是哪里的方言</p>
+        <p className="voice-guide-actions">滑动听更多 <span aria-hidden="true">·</span> 翻面看看答案</p>
+      </div>}
     </div>
   </div>;
 }
