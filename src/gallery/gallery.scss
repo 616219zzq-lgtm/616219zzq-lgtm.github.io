@@ -1195,7 +1195,7 @@ html[data-preload] .dg-page .dg-experience {
 .voice-gallery .voice-nav .voice-save-card{background:#2b2823;color:#fff;border-radius:999px;padding:8px 18px;font-weight:600;white-space:nowrap}
 .voice-gallery .voice-save-card:focus-visible{outline:3px solid #548773;outline-offset:3px}
 
-.voice-guide{position:absolute;z-index:10;left:50%;bottom:38px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;color:#756c61;font-size:13px;line-height:1.7;letter-spacing:.04em;pointer-events:none;transition:opacity .45s ease;}
+.voice-guide{position:absolute;z-index:10;left:50%;bottom:53px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;color:#756c61;font-size:13px;line-height:1.7;letter-spacing:.04em;pointer-events:none;transition:opacity .45s ease;}
 .voice-guide p{margin:0;}
 .voice-gallery[data-entering="true"] .voice-guide{opacity:0;visibility:hidden;}
 @media(max-width:900px){.voice-guide{position:relative;left:auto;bottom:auto;transform:none;width:auto;max-width:none;order:3;margin:0 16px 24px;font-size:12px;}.voice-guide .voice-guide-actions{font-size:11px;}}
