@@ -22,6 +22,8 @@ export default function GalleryView() {
   const [scrolling, setScrolling] = useState(false);
   const [entry, setEntry] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [heardCurrent, setHeardCurrent] = useState(false);
+  const [hintStep, setHintStep] = useState(0);
   const [status, setStatus] = useState("");
   const focusVoice = useRef(new URLSearchParams(location.search).get("focusVoice"));
   const focusing = useRef(false);
@@ -63,6 +65,8 @@ export default function GalleryView() {
     stop();
     if (!recording) { setStatus(""); return; }
     if (muted) { setStatus("请先开启声音"); return; }
+    setHeardCurrent(true);
+    setHintStep(step => Math.max(step, 1));
     const version = request.current;
     setStatus("正在读取原声…");
     try {
@@ -122,7 +126,7 @@ export default function GalleryView() {
     setReady(false); setEntering(true); setIndex(0); setFlipped(false); setStatus(""); stop();
     engine.current = createDiscEngine(host.current,
       i => {
-        setIndex(i); setFlipped(false); setStatus(""); stop();
+        setIndex(i); setFlipped(false); setHeardCurrent(false); setHintStep(0); setStatus(""); stop();
         if (focusing.current && films[i]?.voiceId === focusVoice.current) {
           setJoinedVoice(focusVoice.current);
           focusing.current = false; focusVoice.current = null;
@@ -140,7 +144,10 @@ export default function GalleryView() {
     return () => { cancelEntrance(); engine.current?.destroy(); engine.current = null; };
   }, [films, entry]);
   function flip() {
-    engine.current?.flipActive(); setFlipped(!flipped);
+    engine.current?.flipActive();
+    const nextFlipped = !flipped;
+    setFlipped(nextFlipped);
+    if (nextFlipped && heardCurrent) setHintStep(2);
   }
   return <div className="dg-page voice-gallery" data-entering={entering}>
     <nav className="voice-nav" aria-label="声音墙导航">
@@ -164,9 +171,8 @@ export default function GalleryView() {
         </div>
         <p className="voice-status" role="status">{status}</p>
       </div> : <div className="voice-panel voice-empty"><span className="voice-eyebrow">0 张唱片</span><h1>留下第一张乡音唱片</h1><p>录下一句家乡话，加入这个话题吧。</p><div className="voice-controls"><button onClick={() => navigate("record")}>我也来录一段</button></div></div>}
-      {film && <div className="voice-guide" aria-label="操作提示">
-        <p>点击光盘，听听这是哪里的方言</p>
-        <p className="voice-guide-actions">滑动听更多 <span aria-hidden="true">·</span> 翻面看看答案</p>
+      {film && <div className="voice-guide" aria-label="操作提示" aria-live="polite">
+        <p>{hintStep === 0 ? "点击光盘播放声音，猜猜这是哪里的方言" : hintStep === 1 ? "翻面看看答案" : "滑动看看更多"}</p>
       </div>}
     </div>
   </div>;
