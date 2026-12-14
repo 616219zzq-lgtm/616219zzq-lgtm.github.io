@@ -151,7 +151,7 @@ export default function GalleryView() {
   }
   return <div className="dg-page voice-gallery" data-entering={entering}>
     <nav className="voice-nav" aria-label="声音墙导航">
-      <button onClick={() => navigate("home")}>乡音 · 返回首页</button>
+      <button onClick={() => navigate("home")}>一方一言 · 返回首页</button>
       <div>{canSaveCard && <button className="voice-save-card" onClick={() => navigate("keepsake")}>保存我的声音卡片</button>}<button onClick={() => navigate("record")}>我也来录一段</button><button onClick={() => navigate("map")}>按地区看</button>
       <button onClick={() => { const next = !muted; setMuted(next); localStorage.setItem("xiangyin-audio-enabled", String(!next)); if (next) stop(); }}>{muted ? "声音已关闭" : "声音已开启"}</button></div>
     </nav>
