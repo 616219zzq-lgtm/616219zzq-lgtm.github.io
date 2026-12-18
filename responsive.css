@@ -604,3 +604,11 @@ canvas.keepsake-card-image{display:block;width:100%;height:auto;aspect-ratio:154
 .play-voice.is-playing{background:transparent;border-color:#aaa59c}
 .keepsake-layout{padding-top:100px;padding-left:136px}
 .keepsake-layout .keepsake-grid{width:1564px;grid-template-columns:minmax(0,640px) minmax(0,760px);gap:164px}
+
+/* Match the map's white paper only while the region view is active. */
+.viewport:has(.region-screen.active),
+.stage:has(.region-screen.active),
+.stage:has(.region-screen.active) > .topbar { background:#fff; }
+.stage:has(.region-screen.active) { border-color:transparent; box-shadow:none; }
+.stage:has(.region-screen.active)::before,
+.stage:has(.region-screen.active)::after { content:none; }
