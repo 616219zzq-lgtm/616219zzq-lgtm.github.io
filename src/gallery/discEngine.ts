@@ -1268,7 +1268,7 @@ export class DiscEngine {
     const lead = this.films[this.logicalIndex()] ?? this.films[0] ?? null;
     const covers = this.coverIndicesAround(
       this.logicalIndex(),
-      0,
+      W.renderRadius + 1,
     );
     const api: GalleryPreloader = {
       count: this.films.length,
