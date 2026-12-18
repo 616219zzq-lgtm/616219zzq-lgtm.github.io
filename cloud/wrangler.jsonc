@@ -3,6 +3,6 @@
  "main": "worker.js",
  "compatibility_date": "2025-09-01",
  "workers_dev": true,
- "d1_databases": [{"binding":"DB","database_name":"yifangyiyan-voices","database_id":"local-only"}],
+ "d1_databases": [{"binding":"DB","database_name":"yifangyiyan-voices","database_id":"dacfd031-7182-41a2-8f27-7b160e3b3c5d"}],
  "ratelimits": [{"name":"UPLOADS","namespace_id":"1001","simple":{"limit":8,"period":60}}]
 }

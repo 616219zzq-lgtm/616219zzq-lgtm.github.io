@@ -15,7 +15,7 @@
  }
  window.wallVoices=function(){
   const rows=new Map();
-  for(const v of [...window.voiceSeeds,...local(),...remote])rows.set(v.recordingId||v.id,v);
+  for(const v of [...window.voiceSeeds,...remote,...local()])rows.set(v.recordingId||v.id,v);
   return [...rows.values()];
  };
  function notify(){
@@ -53,7 +53,7 @@
   busy=true;
   try{
    for(const v of local().reverse()){
-    if(v.wallConsent!==true||published.has(v.id))continue;
+    if(v.wallConsent!==true||published.has(v.id)||localStorage.getItem('wall-sent:'+v.id))continue;
     try{
      const blob=await load(v.id);
      if(!blob)continue;
@@ -61,6 +61,7 @@
      const result=await fetch(api+'?'+query,{method:'POST',headers:{'Content-Type':blob.type},body:await blob.arrayBuffer(),signal:AbortSignal.timeout(30000)});
      if(!result.ok|| (await result.json()).id!==v.id)throw Error('上传失败');
      published.add(v.id);
+     localStorage.setItem('wall-sent:'+v.id,'1');
      window.dispatchEvent(new CustomEvent('wallstatus',{detail:'已发布到公共声音墙'}));
     }catch(e){
      window.dispatchEvent(new CustomEvent('wallstatus',{detail:'仅保存在本机，尚未上传成功'}));

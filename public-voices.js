@@ -133,4 +133,4 @@ window.voiceSeeds=[
     "audioUrl": "/assets/voices/d1b6ac18610d3c5f25da.webm"
   }
 ];
-window.voiceApi='';
+window.voiceApi='https://yifangyiyan-voices.pages.dev/api/voices';
