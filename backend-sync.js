@@ -58,7 +58,7 @@
      const blob=await load(v.id);
      if(!blob)continue;
      const query=new URLSearchParams({id:v.id,topic:v.topic,dialect:v.dialectId,visibility:'public'});
-     const result=await fetch(api+'?'+query,{method:'POST',body:blob,signal:AbortSignal.timeout(30000)});
+     const result=await fetch(api+'?'+query,{method:'POST',headers:{'Content-Type':blob.type},body:await blob.arrayBuffer(),signal:AbortSignal.timeout(30000)});
      if(!result.ok|| (await result.json()).id!==v.id)throw Error('上传失败');
      published.add(v.id);
      window.dispatchEvent(new CustomEvent('wallstatus',{detail:'已发布到公共声音墙'}));

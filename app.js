@@ -2,7 +2,11 @@
 (async function(){
 var catalog=window.__xiangyinCatalog;try{if(!catalog){var response=await fetch("/record-catalog.json");if(!response.ok)throw new Error("catalog");catalog=await response.json()}}catch(error){document.getElementById("toast").textContent="页面资料加载失败，请刷新重试";document.getElementById("toast").classList.add("show");return}
 
-var wavePatterns={};try{var patternResponse=await fetch('/wave-patterns.json');if(patternResponse.ok)wavePatterns=await patternResponse.json()}catch(error){console.warn('地区音波纹样加载失败',error)}
+var wavePatterns={};
+fetch('/wave-patterns.json').then(function(response){
+ if(response.ok)return response.json();
+}).then(function(patterns){if(patterns)wavePatterns=patterns})
+ .catch(function(error){console.warn('地区音波纹样加载失败',error)});
 var dialects=[
  {id:'ne',name:'东北官话',label:'东北官话 · 哈尔滨',mat:'黑土冻砖',css:'material-ne',district:'东北',x:290,y:68,count:381,phrase:'这饭菜嘎嘎香啊 浑身舒坦',topic:'日常问候',pitch:174,timbre:'爽朗',speed:'轻快'},
  {id:'bj',name:'北京官话',label:'北京官话 · 北京',mat:'胡同青砖',css:'material-bj',district:'北京',x:270,y:103,count:326,phrase:'嘿呦 这玩意儿地道 瞅着不赖',topic:'日常问候',pitch:204,timbre:'清亮',speed:'利落'},
