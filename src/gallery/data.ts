@@ -396,7 +396,10 @@ export function buildVoiceCatalog(voices: Array<Record<string, unknown>>, topicI
     if (!template) return [];
     seen.add(id);
     if (topicId !== "all" && template.voiceTopic !== selectedTopic.name) return [];
-    return [{ ...template, slug: "voice/" + encodeURIComponent(id), voiceId: id,
+    return [{ ...template,
+      disc: template.disc.replace("/records/", "/wall-art/"),
+      backDisc: template.backDisc?.replace("/records/", "/wall-art/"),
+      slug: "voice/" + encodeURIComponent(id), voiceId: id,
       recording: voice, runtime: "原声录音", voiceKind: "recording" as const }];
   });
 }
@@ -511,7 +514,7 @@ export const DISC_ENGINE = {
   preloadSpin: 1.1,
   preloadRiseFrom: 3,
   preloadRiseDepth: 0.7,
-  preloadFanDuration: 1.15,
+  preloadFanDuration: 0.48,
   initialPreloadRadius: 5,
 
   snapDuration: 0.46,
@@ -560,17 +563,16 @@ export const DISC_ENGINE = {
 };
 
 export const PRELOADER = {
-  minDuration: 2.85,
+  minDuration: 0.68,
   sceneShare: 0.18,
   sceneCreep: 0.6,
-  chase: 8,
+  chase: 24,
   riseAfter: 0.03,
   turnBy: 0.8,
   beats: [
-    { at: 0.05, after: 0.8, roll: 0.7, travel: 0.85 },
-    { at: 0.5, after: 1.9, roll: 0.55, travel: 0.75 },
-    { at: 0.75, after: 2.35, roll: 0.55, travel: 0.75 },
-    { at: 1, after: 2.8, roll: 0.6, travel: 0.8 },
+    { at: 0.2, after: 0.08, roll: 0.18, travel: 0.22 },
+    { at: 0.65, after: 0.32, roll: 0.18, travel: 0.22 },
+    { at: 1, after: 0.58, roll: 0.2, travel: 0.24 },
   ],
   roll: 0.6,
   rollStagger: 0.05,
@@ -589,7 +591,7 @@ export const PRELOADER = {
   yearRoll: 0.4,
   openAt: 0.3,
   open: 0.38,
-  setOff: 0.45,
+  setOff: 0.06,
   exit: 0.5,
   navAfter: 0.15,
   copyAfter: 0.3,

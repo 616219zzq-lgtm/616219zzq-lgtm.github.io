@@ -521,9 +521,10 @@ export class DiscEngine {
       .then(() => {
         if (this.destroyed) return;
         this.resize();
-        if (this.wantPreload && !this.reducedMotion) {
+        if (this.wantPreload && !this.reducedMotion && document.documentElement.hasAttribute("data-preload")) {
           this.enterPreload();
           this.publishPreloaderApi();
+          void this.loadTextureWindow(0);
         } else {
           this.flightLocked = false;
           this.onRevealCopy?.();
@@ -890,7 +891,21 @@ export class DiscEngine {
         }
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-        this.textureCache.set(url, texture); resolve();
+        this.textureCache.set(url, texture);
+        // Attach each face as it arrives, without waiting for the rest of the window.
+        for (const disc of this.discs) {
+          const film = this.films[disc.index];
+          if (film?.disc === url) {
+            disc.frontMaterial.map = texture;
+            disc.frontMaterial.needsUpdate = true;
+          }
+          if (film?.backDisc === url && disc.backMaterial instanceof THREE.MeshBasicMaterial) {
+            disc.backMaterial.map = texture;
+            disc.backMaterial.needsUpdate = true;
+          }
+        }
+        if (this.discs.length) this.start();
+        resolve();
       }, undefined, reject);
       });
       this.textureLoads.set(url, loading);
@@ -906,23 +921,8 @@ export class DiscEngine {
     const nearby = this.films.slice(Math.max(0, index - radius), index + radius + 1);
     try {
       await this.ensureTextures(nearby);
-      if (this.destroyed) return;
-      this.discs.forEach(disc => {
-        const film = this.films[disc.index];
-        if (!nearby.includes(film)) return;
-        const front = this.textureCache.get(film.disc);
-        const back = this.textureCache.get(film.backDisc || "");
-        if (front && disc.frontMaterial.map !== front) {
-          disc.frontMaterial.map = front;
-          disc.frontMaterial.needsUpdate = true;
-        }
-        if (back && disc.backMaterial instanceof THREE.MeshBasicMaterial && disc.backMaterial.map !== back) {
-          disc.backMaterial.map = back;
-          disc.backMaterial.needsUpdate = true;
-        }
-      });
     } catch (error) {
-      if (!this.destroyed) { this.textureWindow = -1; console.error("[gallery] artwork failed", error); }
+      if (!this.destroyed) console.error("[gallery] artwork failed", error);
     }
   }
 
@@ -954,7 +954,8 @@ export class DiscEngine {
   private async buildDiscs() {
     if (!this.shared.frontGeometry) this.buildSharedGeometry();
 
-    await this.ensureTextures(this.films.slice(0, Math.ceil(W.renderRadius) + 3));
+    const lead = this.films[0];
+    if (lead) await this.ensureTextures([this.wantPreload ? { ...lead, backDisc: undefined } : lead]);
     if (this.destroyed) return;
 
     const thickness = W.discThickness;
@@ -977,7 +978,7 @@ export class DiscEngine {
       // Printed artwork keeps its source colors; the edge and hub provide reflections.
       const backMaterial = film.backDisc
         ? new THREE.MeshBasicMaterial({
-            map: backTexture,
+            map: backTexture ?? null,
             color: 0xffffff,
             toneMapped: false,
             fog: false,
@@ -1227,7 +1228,7 @@ export class DiscEngine {
   private async loadCover(index: number) {
     const film = this.films[index];
     if (!film) return;
-    await this.ensureTextures([film]);
+    await this.ensureTextures([{ ...film, backDisc: undefined }]);
     const disc = this.discs[index];
     const tex = this.textureCache.get(film.disc);
     if (disc && tex) disc.frontMaterial.map = tex;
@@ -1267,7 +1268,7 @@ export class DiscEngine {
     const lead = this.films[this.logicalIndex()] ?? this.films[0] ?? null;
     const covers = this.coverIndicesAround(
       this.logicalIndex(),
-      W.renderRadius + 1,
+      0,
     );
     const api: GalleryPreloader = {
       count: this.films.length,
@@ -1649,15 +1650,21 @@ export class DiscEngine {
     return clamp(Math.round(this.scroll), 0, this.films.length - 1);
   }
 
-  flipActive() {
+  async flipActive() {
     if (this.flightLocked || this.swapping) return;
     const disc = this.discs[this.activeIndex()];
-    if (!disc) return;
+    if (!disc) return false;
+    const film = this.films[disc.index];
+    if (film.backDisc && !this.textureCache.has(film.backDisc)) {
+      try { await this.ensureTextures([film]); } catch { return false; }
+      if (this.destroyed || this.discs[this.activeIndex()] !== disc) return false;
+    }
     this.spinReset = null;
     const target = disc.group.userData.flipY ? 0 : Math.PI;
     gsap.killTweensOf(disc);
     disc.group.userData.flipY = target;
     gsap.to(disc, { spinY: target, duration: 0.8, ease: "power3.inOut" });
+    return true;
   }
 
   private hitDiscIndex() {
@@ -2311,7 +2318,7 @@ export class DiscEngine {
       const alpha = this.flightLocked ? 1 : Math.min(1, dt * follow);
 
       disc.group.visible =
-        flightVisible && abs <= W.renderRadius + 0.5;
+        flightVisible && !!disc.frontMaterial.map && abs <= W.renderRadius + 0.5;
       disc.group.position.x += (x - disc.group.position.x) * alpha;
       disc.group.position.y += (y - disc.group.position.y) * alpha;
       disc.group.position.z += (z - disc.group.position.z) * alpha;

@@ -143,8 +143,8 @@ export default function GalleryView() {
     } });
     return () => { cancelEntrance(); engine.current?.destroy(); engine.current = null; };
   }, [films, entry]);
-  function flip() {
-    engine.current?.flipActive();
+  async function flip() {
+    if (!await engine.current?.flipActive()) return;
     const nextFlipped = !flipped;
     setFlipped(nextFlipped);
     if (nextFlipped && heardCurrent) setHintStep(2);

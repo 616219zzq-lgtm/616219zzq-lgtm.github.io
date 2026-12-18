@@ -93,6 +93,11 @@ export function startDiscPreloader(
 
   const count = document.createElement("div");
   count.className = "dg-preloader__count";
+  count.style.visibility = "hidden";
+  const pending = document.createElement("div");
+  pending.textContent = "正在加载唱片…";
+  pending.style.cssText = "position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:16px;color:#756c61";
+  root.appendChild(pending);
 
   const makeCell = (kind: "drum" | "glyph"): DrumCell => {
     const cell = document.createElement("span");
@@ -662,6 +667,8 @@ export function startDiscPreloader(
       lateHost.discGalleryPreloader?.abort?.();
       return;
     }
+    pending.remove();
+    count.style.visibility = "";
     api = found;
     covers = found.covers.slice();
     progressAtApi = progress;
