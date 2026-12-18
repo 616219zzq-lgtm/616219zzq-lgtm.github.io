@@ -605,10 +605,11 @@ canvas.keepsake-card-image{display:block;width:100%;height:auto;aspect-ratio:154
 .keepsake-layout{padding-top:100px;padding-left:136px}
 .keepsake-layout .keepsake-grid{width:1564px;grid-template-columns:minmax(0,640px) minmax(0,760px);gap:164px}
 
-/* Match the map's white paper only while the region view is active. */
-.viewport:has(.region-screen.active),
-.stage:has(.region-screen.active),
-.stage:has(.region-screen.active) > .topbar { background:#fff; }
-.stage:has(.region-screen.active) { border-color:transparent; box-shadow:none; }
-.stage:has(.region-screen.active)::before,
-.stage:has(.region-screen.active)::after { content:none; }
+/* Tint only the paper outside the printed frame. Keep credits and linework. */
+.map-puzzle-world{isolation:isolate}
+.map-puzzle-world::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:#f2f2f2;mix-blend-mode:darken;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+    4.14% 5.57%,95.66% 5.57%,95.66% 95.08%,4.14% 95.08%,4.14% 5.57%);
+}
