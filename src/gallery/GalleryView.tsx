@@ -5,10 +5,8 @@ import { startDiscPreloader } from "./preloaderEngine";
 import "./gallery.scss";
 
 function readSavedVoices(): Array<Record<string, unknown>> {
-  try {
-    const saved = JSON.parse(localStorage.getItem("xiangyin-public-voices-v1") || "[]");
-    return Array.isArray(saved) ? saved.filter(v => v?.hasAudio) : [];
-  } catch { return []; }
+  return (window as Window & {wallVoices?: () => Array<Record<string, unknown>>}).wallVoices?.() || [];
+
 }
 
 export default function GalleryView() {
@@ -65,11 +63,12 @@ export default function GalleryView() {
     stop();
     if (!recording) { setStatus(""); return; }
     if (muted) { setStatus("请先开启声音"); return; }
-    setHeardCurrent(true);
-    setHintStep(step => Math.max(step, 1));
+
     const version = request.current;
     setStatus("正在读取原声…");
     try {
+      const source = typeof recording.audioUrl === "string" ? recording.audioUrl : "";
+      if (!source) {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         const req = indexedDB.open("xiangyin-audio", 1);
         req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("recordings")) req.result.createObjectStore("recordings"); };
@@ -83,8 +82,9 @@ export default function GalleryView() {
       if (version !== request.current) return;
       if (!blob) throw new Error("这张唱片的原声读取失败，请重试。");
       audioUrl.current = URL.createObjectURL(blob);
-      const player = new Audio(audioUrl.current); audio.current = player;
-      player.onplaying = () => { if (version === request.current) engine.current?.setPlayingVoice(String(recording.recordingId || recording.id)); };
+      }
+      const player = new Audio(source || audioUrl.current!); audio.current = player;
+      player.onplaying = () => { if (version === request.current) { setHeardCurrent(true); setHintStep(step => Math.max(step, 1)); engine.current?.setPlayingVoice(String(recording.recordingId || recording.id)); } };
       player.onended = () => { if (version === request.current) { engine.current?.setPlayingVoice(null); setStatus("播放结束，再听一次或翻面看看。"); } };
       player.onerror = () => { if (version === request.current) { engine.current?.setPlayingVoice(null); setStatus("录音播放失败，请重试。"); } };
       await player.play();
@@ -115,8 +115,8 @@ export default function GalleryView() {
         setEntry(value => value + 1);
       }
     };
-    read(); window.addEventListener("message", message); window.addEventListener("storage", read);
-    return () => { window.removeEventListener("message", message); window.removeEventListener("storage", read); stop(); };
+    read(); window.addEventListener("wallchange",read); window.addEventListener("message", message); window.addEventListener("storage", read);
+    return () => { window.removeEventListener("wallchange",read); window.removeEventListener("message", message); window.removeEventListener("storage", read); stop(); };
   }, []);
   useEffect(() => {
     if (!host.current) return;
